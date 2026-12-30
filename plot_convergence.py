@@ -48,7 +48,8 @@ def main():
     numSubperiods = 5
     numSubterms = 4368
     epsilon = 0
-    folder_suffix = f"eps({epsilon})_cont(False)_vi(True)_inc(False)"
+    numMultipliers = {'solar': 2, 'electricity_storage': 2}
+    folder_suffix = f"eps({epsilon})_cont(False)_vi(True)_inc(False)_{numMultipliers['solar']}x{numMultipliers['electricity_storage']}"
     results_directory = f'Results_{numStages}_{numSubperiods}_{numSubterms}_{folder_suffix}'
 
     log_file_path = os.path.join(results_directory, 'BendersLog.csv')

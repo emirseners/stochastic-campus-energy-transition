@@ -22,7 +22,7 @@ def obtain_incumbent(numStages, numSubperiods, numSubterms, numMultipliers, inpu
     worst_technology_advancements = {}
 
     for technology_name, each in technology_advancements.items():
-        key = numMultipliers if numMultipliers in each else 1
+        key = numMultipliers.get(technology_name, 1)
         worst_cost_ratio = min([each[key][col][1] for col in each[key].columns if col != "Metrics"])
         worst_efficiency_ratio = min([each[key][col][2] for col in each[key].columns if col != "Metrics"])
         worst_cost_multiplier = max([each[key][col][3] for col in each[key].columns if col != "Metrics"])
@@ -41,7 +41,7 @@ def obtain_incumbent(numStages, numSubperiods, numSubterms, numMultipliers, inpu
         input_data['parabolic_trough_initial'], input_data['parabolic_trough_periodic_generation'], worst_technology_advancements['parabolic_trough'],
         input_data['heat_pump_initial'], input_data['heat_pump_cop'], worst_technology_advancements['heat_pump'],
         input_data['heat_storage_initial'], worst_technology_advancements['heat_storage'],
-        numSubterms, numSubperiods, numStages, 1, benders_without_feasibility_flag)
+        numSubterms, numSubperiods, numStages, {'solar': 1, 'electricity_storage': 1}, benders_without_feasibility_flag)
     
     worst_scenario_paths, worst_scenario_path_probabilities = extract_scenario_paths_and_probabilities(worst_scenario_path_scenario_tree)
     
@@ -54,6 +54,9 @@ def obtain_incumbent(numStages, numSubperiods, numSubterms, numMultipliers, inpu
                            benders_without_feasibility_flag, False, False, True, False, 4, 1, None, True)
 
     log_file.close()
+
+    if solution is None:
+        return None
 
     incumbent_solution = {}
     

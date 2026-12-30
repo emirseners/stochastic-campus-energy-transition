@@ -256,7 +256,7 @@ if __name__ == '__main__':
     numStages = 3
     numSubperiods = 5
     numSubterms_levels = [364, 1092, 2184, 4368]
-    numMultipliers = 2
+    numMultipliers = {'solar': 2, 'electricity_storage': 2}
     epsilon = 0
     tolerance=0.01
 

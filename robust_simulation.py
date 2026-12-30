@@ -514,7 +514,7 @@ if __name__ == '__main__':
     numStages = 3
     numSubperiods = 5
     numSubterms = 4368
-    numMultipliers = 2
+    numMultipliers = {'solar': 2, 'electricity_storage': 2}
 
     subterm_interval_length = 12
     perturbed_subterm_interval_lengths = [1, 3]
@@ -524,7 +524,7 @@ if __name__ == '__main__':
     numReplications = 100
 
     for investment_epsilon in investment_epsilons:
-        folder_suffix = f"eps({investment_epsilon})_cont(False)_vi(True)_inc(False)"
+        folder_suffix = f"eps({investment_epsilon})_cont(False)_vi(True)_inc(False)_{numMultipliers['solar']}x{numMultipliers['electricity_storage']}"
 
         results_directory = f'Results_{numStages}_{numSubperiods}_{numSubterms}_{folder_suffix}'
         results_sol_path = os.path.join(results_directory, 'Results.sol')

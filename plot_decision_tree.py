@@ -396,7 +396,7 @@ def main():
     worst_sp_incumbent_flag = False
     valid_inequalities_flag = True
     continuous_flag = False
-    folder_suffix = f"eps({epsilon})_cont({continuous_flag})_vi({valid_inequalities_flag})_inc({worst_sp_incumbent_flag})"
+    folder_suffix = f"eps({epsilon})_cont({continuous_flag})_vi({valid_inequalities_flag})_inc({worst_sp_incumbent_flag})_2x2"
     sol_file = f"Results_{model_name}_{folder_suffix}/Results.sol"
 
     capacities = read_and_aggregate_capacities(sol_file)

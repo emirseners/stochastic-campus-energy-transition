@@ -144,10 +144,10 @@ def compute_generation_data(numStages, numSubperiods, numSubterms, numMultiplier
 def main():
 	numStages = 3
 	numSubperiods = 5
-	numSubterms = 1092
-	numMultipliers = 2
+	numSubterms = 4368
+	numMultipliers = {'solar': 2, 'electricity_storage': 2}
 	epsilon = 0
-	folder_suffix = f"eps({epsilon})"
+	folder_suffix = f"eps({epsilon})_cont(False)_vi(True)_inc(False)_{numMultipliers['solar']}x{numMultipliers['electricity_storage']}"
 
 	operational_data, scenario_paths, electricity_demand, heat_demand, results_dir = compute_generation_data(numStages, numSubperiods, numSubterms, numMultipliers, epsilon, folder_suffix)
 	first_sp_id = min(scenario_paths.keys())

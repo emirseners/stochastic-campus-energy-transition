@@ -572,9 +572,9 @@ def setup_master_variable_mappings(master_model, scenario_paths, sp_master_var_n
 
 def run_benders(numStages, numSubperiods, numSubterms, scenarioTree, initial_tech, emission_limits, electricity_demand, heat_demand,
                 budget, electricity_purchasing_cost, heat_purchasing_cost, results_directory, log_file, discount_factor, scenario_paths, 
-                scenario_path_probabilities, tolerance, benders_without_feasibility_flag, aggregated_subproblems_flag, callback_flag, 
-                continuous_flag, valid_inequalities_flag, master_threads, threads_per_worker, incumbent_solution, incumbent_solve=False):
-    
+                scenario_path_probabilities, tolerance, benders_without_feasibility_flag, aggregated_subproblems_flag, callback_flag, continuous_flag,
+                valid_inequalities_flag, master_threads, threads_per_worker, incumbent_solution, incumbent_solve=False, single_phase_flag=False):
+
     if benders_without_feasibility_flag:
         from benders_model_feas import MasterProblemModel, SubProblemModel, OperationalNonanticipativityModel
     else:
@@ -713,6 +713,29 @@ def run_benders(numStages, numSubperiods, numSubterms, scenarioTree, initial_tec
         last_incumbent_iteration = None
 
         while True:
+            if time.time() - total_iteration_time >= 14400:
+                csv_rows.append(['Termination', 'time_limit'])
+
+                if best_ub_solution is not None and (continuous_flag or not phase_one):
+                    break
+
+                writer = csv.writer(log_file, lineterminator='\n')
+                writer.writerow(['Phase', 'Iteration', 'Upper Bound', 'Lower Bound', 'Gap(%)', 'Optimality Cuts', 'Feasibility Cuts', 'Subproblem Time(s)', 'Master Time(s)', 'Iteration Time(s)', 'Readded Cuts', 'Pool Size'])
+
+                writer.writerows(csv_rows)
+                log_file.flush()
+
+                for executor in executors.values():
+                    executor.shutdown(wait=True)
+
+                if lp_master_model is not None:
+                    lp_master_model.dispose()
+
+                master_model.dispose()
+                master_env.dispose()
+
+                return None if incumbent_solve else 'no_solution'
+
             iteration += 1
             master_model.optimize()
             master_execution_time = master_model.Runtime
@@ -894,7 +917,7 @@ def run_benders(numStages, numSubperiods, numSubterms, scenarioTree, initial_tec
                 if continuous_flag:
                     if gap < tolerance:
                         break
-                    elif best_lb_progress is not None and best_lb_progress < 0.001:
+                    elif not single_phase_flag and best_lb_progress is not None and best_lb_progress < 0.001:
                         phase_one = False
                         phase_one_iterations = iteration
                         phase_one_iteration_time = time.time() - total_iteration_time
@@ -1053,3 +1076,5 @@ def run_benders(numStages, numSubperiods, numSubterms, scenarioTree, initial_tec
     writer = csv.writer(log_file, lineterminator='\n')
     writer.writerow(['Phase', 'Iteration', 'Upper Bound', 'Lower Bound', 'Gap(%)', 'Optimality Cuts', 'Feasibility Cuts', 'Subproblem Time(s)', 'Master Time(s)', 'Iteration Time(s)', 'Readded Cuts', 'Pool Size'])
     writer.writerows(csv_rows)
+
+    return 'solution'

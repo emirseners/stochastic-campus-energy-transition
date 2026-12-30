@@ -184,7 +184,7 @@ def generate_scenario_tree(solar_initial, solar_periodic_generation, solar_advan
                            solar_periodic_generation_std=None, wind_periodic_generation_std=None, parabolic_trough_periodic_generation_std=None, heat_pump_cop_std=None):
 
     solar = create_technology_tree('solar', 'electricity generation', solar_initial, solar_periodic_generation, numSubperiods, numSubterms, periodic_data_std=solar_periodic_generation_std)
-    construct_technology_with_multipliers(solar, numStages, solar_advancements, numMultipliers)
+    construct_technology_with_multipliers(solar, numStages, solar_advancements, numMultipliers['solar'])
 
     wind = create_technology_tree('wind', 'electricity generation', wind_initial, wind_periodic_generation, numSubperiods, numSubterms, periodic_data_std=wind_periodic_generation_std)
     construct_technology_with_multipliers(wind, numStages, wind_advancements, 1)
@@ -194,7 +194,7 @@ def generate_scenario_tree(solar_initial, solar_periodic_generation, solar_advan
         storage_charging_efficiency=extract_dataframe_parameters(electricity_storage_initial, 9),
         storage_discharging_efficiency=extract_dataframe_parameters(electricity_storage_initial, 10),
         storage_self_discharge_rate=[i ** int(8736/numSubterms) for i in extract_dataframe_parameters(electricity_storage_initial, 11)])
-    construct_technology_with_multipliers(electricity_storage, numStages, electricity_storage_advancements, numMultipliers)
+    construct_technology_with_multipliers(electricity_storage, numStages, electricity_storage_advancements, numMultipliers['electricity_storage'])
 
     parabolic_trough = create_technology_tree('parabolic_trough', 'heat generation', parabolic_trough_initial, parabolic_trough_periodic_generation, numSubperiods, numSubterms, periodic_data_std=parabolic_trough_periodic_generation_std)
     construct_technology_with_multipliers(parabolic_trough, numStages, parabolic_trough_advancements, 1)
